@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import Checkout from "./Checkout.jsx";
 import AdminDashboard from "./AdminDashboard";
 
-const products = [
+const initialProducts = [
   {
     id: 1,
     name: "Traditional Indian Decorative Art",
@@ -61,6 +61,21 @@ const products = [
 ];
 
 function App() {
+
+  const [products, setProducts] = useState(() => {
+  const savedProducts = localStorage.getItem("indocraft-products");
+
+  if (savedProducts) {
+    try {
+      return JSON.parse(savedProducts);
+    } catch (error) {
+      console.error("Error loading products:", error);
+      return initialProducts;
+    }
+  }
+
+  return initialProducts;
+});
   const [cart, setCart] = useState([]);
   const [category, setCategory] = useState("All");
   const [showCheckout, setShowCheckout] = useState(false);
@@ -68,6 +83,26 @@ function App() {
   const [wishlist, setWishlist] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [market, setMarket] = useState("India");
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [orders, setOrders] = useState(() => {
+  const savedOrders = localStorage.getItem("indocraft-orders");
+  return savedOrders ? JSON.parse(savedOrders) : [];
+});
+ // SAVE PRODUCTS IN LOCAL STORAGE
+useEffect(() => {
+  localStorage.setItem(
+    "indocraft-products",
+    JSON.stringify(products)
+  );
+}, [products]);
+
+// SAVE ORDERS IN LOCAL STORAGE
+useEffect(() => {
+  localStorage.setItem(
+    "indocraft-orders",
+    JSON.stringify(orders)
+  );
+}, [orders]);
 
   // CURRENCY FORMATTING
   const formatPrice = (price) => {
@@ -177,7 +212,19 @@ function App() {
     (sum, item) => sum + item.quantity,
     0
   );
-
+// ADMIN DASHBOARD
+if (showAdmin) {
+  return (
+    
+      <AdminDashboard
+  onBack={() => setShowAdmin(false)}
+  products={products}
+  setProducts={setProducts}
+  orders={orders}
+  setOrders={setOrders}
+/>
+  );
+}
   // CHECKOUT PAGE
   if (showCheckout) {
     return (
@@ -187,10 +234,36 @@ function App() {
           total={total}
           market={market}
           onBack={() => setShowCheckout(false)}
-          onOrderComplete={() => {
-            setCart([]);
-            setShowCheckout(false);
-          }}
+        onOrderComplete={(customerDetails) => {
+  const newOrder = {
+    id: "ORD-" + Date.now(),
+    products: cart.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+    })),
+    total: total,
+    market: market,
+    date: new Date().toLocaleString(),
+    status: "Pending",
+
+    customerName: customerDetails.fullName,
+    customerEmail: customerDetails.email,
+    customerPhone: customerDetails.phone,
+    customerAddress: customerDetails.address,
+    customerCity: customerDetails.city,
+    customerState: customerDetails.state,
+    customerZip: customerDetails.zip,
+    customerCountry: customerDetails.country,
+  };
+
+  setOrders((previousOrders) => [
+    ...previousOrders,
+    newOrder,
+  ]);
+
+  setCart([]);
+  setShowCheckout(false);
+}}
         />
       </div>
     );
@@ -244,6 +317,15 @@ function App() {
           >
             Contact
           </a>
+         <button
+  className="admin-nav-btn"
+  onClick={() => {
+    setSelectedProduct(null);
+    setShowAdmin(true);
+  }}
+>
+  Admin
+</button>
         </nav>
 
         <div className="navbar-actions">

@@ -9,6 +9,26 @@ function Checkout({
 }) {
   const [orderPlaced, setOrderPlaced] = useState(false);
 
+  const [customerDetails, setCustomerDetails] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    state: "",
+    zip: "",
+    country: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setCustomerDetails((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
   // Currency formatting
   const formatPrice = (price) => {
     if (market === "International") {
@@ -31,9 +51,7 @@ function Checkout({
         <div className="order-success">
           <h2>🎉 Order Placed Successfully!</h2>
 
-          <p>
-            Thank you for choosing IndoCraft.
-          </p>
+          <p>Thank you for choosing IndoCraft.</p>
 
           <p>
             This is a demo order. No real order or payment
@@ -58,7 +76,7 @@ function Checkout({
 
           <button
             className="checkout-button"
-            onClick={onOrderComplete}
+            onClick={() => onOrderComplete(customerDetails)}
           >
             Continue Shopping
           </button>
@@ -92,8 +110,11 @@ function Checkout({
 
           <input
             id="fullName"
+            name="fullName"
             type="text"
             placeholder="Enter your full name"
+            value={customerDetails.fullName}
+            onChange={handleChange}
             required
           />
 
@@ -101,8 +122,11 @@ function Checkout({
 
           <input
             id="email"
+            name="email"
             type="email"
             placeholder="Enter your email"
+            value={customerDetails.email}
+            onChange={handleChange}
             required
           />
 
@@ -115,13 +139,15 @@ function Checkout({
               <option value="+1">🇺🇸 +1</option>
               <option value="+44">🇬🇧 +44</option>
               <option value="+61">🇦🇺 +61</option>
-              <option value="+1">🇨🇦 +1</option>
             </select>
 
             <input
               id="phone"
+              name="phone"
               type="tel"
               placeholder="Enter phone number"
+              value={customerDetails.phone}
+              onChange={handleChange}
               required
             />
 
@@ -139,7 +165,10 @@ function Checkout({
 
           <textarea
             id="address"
+            name="address"
             placeholder="Enter your full address"
+            value={customerDetails.address}
+            onChange={handleChange}
             required
           />
 
@@ -147,8 +176,11 @@ function Checkout({
 
           <input
             id="city"
+            name="city"
             type="text"
             placeholder="Enter your city"
+            value={customerDetails.city}
+            onChange={handleChange}
             required
           />
 
@@ -156,12 +188,13 @@ function Checkout({
 
           <input
             id="state"
+            name="state"
             type="text"
             placeholder="Enter state or province"
+            value={customerDetails.state}
+            onChange={handleChange}
             required
           />
-
-          {/* SHIPPING INFORMATION */}
 
           <div className="shipping-info">
 
@@ -188,14 +221,23 @@ function Checkout({
 
           <input
             id="zip"
+            name="zip"
             type="text"
             placeholder="Enter PIN or ZIP code"
+            value={customerDetails.zip}
+            onChange={handleChange}
             required
           />
 
           <label htmlFor="country">Country</label>
 
-          <select id="country" defaultValue="" required>
+          <select
+            id="country"
+            name="country"
+            value={customerDetails.country}
+            onChange={handleChange}
+            required
+          >
 
             <option value="" disabled>
               Select Country
